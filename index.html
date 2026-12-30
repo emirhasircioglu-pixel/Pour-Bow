@@ -353,11 +353,12 @@
     }
     .home-topbar {
       position: absolute;
-      top: 14px;
-      right: 16px;
+      top: calc(14px + env(safe-area-inset-top, 0px));
+      right: 14px;
       display: flex;
+      align-items: center;
       gap: 8px;
-      z-index: 2;
+      z-index: 4;
     }
     .home-card {
       position: relative;
@@ -597,7 +598,8 @@
       cursor: pointer;
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2), 0 6px 16px rgba(0,0,0,0.22);
+      transition: transform 0.14s ease, background 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease;
     }
     .pill-btn:hover { background: var(--surface-hover); }
     .pill-btn:active { transform: scale(0.95); }
@@ -1352,10 +1354,7 @@
       max-width: 360px !important;
     }
     .home-settings-corner {
-      position: absolute;
-      top: calc(14px + env(safe-area-inset-top, 0px));
-      right: 14px;
-      z-index: 4;
+      position: relative;
     }
     .seg-tabs.three {
       grid-template-columns: repeat(3, 1fr);
@@ -1728,13 +1727,12 @@
 
     <!-- Home Screen -->
     <section id="homeScreen" class="home-screen" aria-label="Ana Sayfa">
-      <button id="homeSettingsBtn" class="pill-btn icon-btn home-settings-corner" title="Ayarlar" aria-label="Ayarları aç">
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      </button>
       <div class="orb orb-1"></div>
       <div class="orb orb-2"></div>
       <div class="home-topbar">
-        <button id="homeLangBtn" class="pill-btn" style="padding:0 10px;font-size:12px;">TR</button>
+        <button id="homeSettingsBtn" class="pill-btn icon-btn home-settings-corner" title="Ayarlar" aria-label="Ayarları aç">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        </button>
       </div>
       <div class="home-card">
         <div class="home-emblem" aria-hidden="true">
@@ -3304,9 +3302,11 @@
         return tubes.map(t => t.join(',')).sort().join('|');
       }
 
-      function getUsefulMoves(tubes, respectLocks = false) {
+      function getUsefulMoves(tubes, customLocks = null) {
         const moves = [];
-        const locks = respectLocks && state.lockedReqs ? state.lockedReqs : null;
+        const locks = Array.isArray(customLocks)
+          ? customLocks
+          : (customLocks === true && state.lockedReqs ? state.lockedReqs : null);
         for (let i = 0; i < tubes.length; i++) {
           if (locks && locks[i] > 0) continue;
           const src = tubes[i];
@@ -3338,9 +3338,10 @@
       }
 
       function findHintMove(tubes) {
-        const moves = getUsefulMoves(tubes, true);
+        const baseLocks = state.lockedReqs ? state.lockedReqs.slice() : tubes.map(() => 0);
+        const moves = getUsefulMoves(tubes, baseLocks);
         if (!moves.length) {
-          // Check even non-useful moves just in case
+          // Check even non-useful moves just in case (canPour respects locked tubes)
           for (let i = 0; i < tubes.length; i++) {
             for (let j = 0; j < tubes.length; j++) {
               if (canPour(tubes, i, j) > 0) return { from: i, to: j };
@@ -3348,31 +3349,41 @@
           }
           return null;
         }
-        // Quick bounded DFS to pick a move that leads toward completion
-        const startC = canonState(tubes);
-        const seen = new Set([startC]);
-        const stack = [{ state: cloneTubes(tubes), first: null, depth: 0 }];
+        // Quick bounded DFS respecting locked/iced/corked tubes at every step
+        const canonWithLocks = (ts, ls) =>
+          ts.map((t, i) => t.join(',') + '#' + (ls[i] || 0)).sort().join('|');
+        const seen = new Set([canonWithLocks(tubes, baseLocks)]);
+        const stack = [{ curTubes: cloneTubes(tubes), curLocks: baseLocks.slice(), first: null, depth: 0 }];
         let nodes = 0;
         const maxNodes = 4500;
         while (stack.length && nodes < maxNodes) {
-          const { state, first, depth } = stack.pop();
+          const { curTubes, curLocks, first, depth } = stack.pop();
           nodes++;
-          const mvs = getUsefulMoves(state).sort((a, b) => a.score - b.score);
+          const mvs = getUsefulMoves(curTubes, curLocks).sort((a, b) => a.score - b.score);
           for (const mv of mvs) {
-            const ns = cloneTubes(state);
+            const ns = cloneTubes(curTubes);
+            const nl = curLocks.slice();
             for (let k = 0; k < mv.amount; k++) ns[mv.to].push(ns[mv.from].pop());
+            if (isTubeComplete(ns[mv.to])) {
+              for (let li = 0; li < nl.length; li++) {
+                if (nl[li] > 0) nl[li]--;
+              }
+            }
             const topMove = first || { from: mv.from, to: mv.to };
             if (isStateSolved(ns)) return topMove;
-            const c = canonState(ns);
+            const c = canonWithLocks(ns, nl);
             if (!seen.has(c) && depth < 50) {
               seen.add(c);
-              stack.push({ state: ns, first: topMove, depth: depth + 1 });
+              stack.push({ curTubes: ns, curLocks: nl, first: topMove, depth: depth + 1 });
             }
           }
         }
-        // Fallback: highest heuristic score move
+        // Fallback: highest heuristic score valid unlocked move
         moves.sort((a, b) => b.score - a.score);
-        return { from: moves[0].from, to: moves[0].to };
+        for (const mv of moves) {
+          if (canPour(tubes, mv.from, mv.to) > 0) return { from: mv.from, to: mv.to };
+        }
+        return null;
       }
 
       function hasAnyValidMove(tubes) {
@@ -3683,7 +3694,6 @@
         document.title = t.pageTitle;
         const langTxt = (I18N[save.lang] ? save.lang : 'en').toUpperCase();
         const _slb = document.getElementById('setLangBtn'); if (_slb) _slb.textContent = langTxt;
-        document.getElementById('homeLangBtn').textContent = langTxt;
         document.getElementById('homeSubtitle').textContent = t.homeSub;
         document.getElementById('homePlayText').textContent = t.homePlay;
         document.getElementById('homeLevelsLbl').textContent = t.homeLevels;
@@ -4683,7 +4693,7 @@
           return;
         }
         const mv = findHintMove(state.tubes);
-        if (!mv) {
+        if (!mv || canPour(state.tubes, mv.from, mv.to) <= 0) {
           sound.playInvalid();
           return;
         }
@@ -4692,7 +4702,34 @@
         state.usedJoker = true;
         state.selected = -1;
         state.hint = { from: mv.from, to: mv.to, timer: 4.0 };
-        sound.playSelect();
+        // Bonus: ~40% chance to reveal one hidden '?' mystery color layer underneath
+        const hiddenIdx = [];
+        for (let hi = 0; hi < state.tubes.length; hi++) {
+          if ((state.hiddenCounts[hi] || 0) > 0 && state.tubes[hi].length > 1) {
+            hiddenIdx.push(hi);
+          }
+        }
+        if (hiddenIdx.length > 0 && Math.random() < 0.4) {
+          const ri = hiddenIdx[Math.floor(Math.random() * hiddenIdx.length)];
+          state.hiddenCounts[ri] = Math.max(0, state.hiddenCounts[ri] - 1);
+          const rtv = tubeVis[ri];
+          if (rtv) {
+            spawnSparkles(rtv.targetX, rtv.targetY, '#fde047', 16);
+            rtv.unlockFlash = 0.7;
+          }
+          sound.playReveal();
+          const revMsg = {
+            tr: '❓ Gizemli bir renk açıldı!',
+            en: '❓ A mystery color revealed!',
+            es: '❓ ¡Se reveló un color misterioso!',
+            de: '❓ Geheime Farbe aufgedeckt!',
+            fr: '❓ Couleur mystère révélée !',
+            pt: '❓ Cor misteriosa revelada!'
+          };
+          showToast(revMsg[save.lang] || revMsg.en);
+        } else {
+          sound.playSelect();
+        }
         updateHUD();
       }
 
@@ -4987,11 +5024,15 @@
           ctx.closePath();
           ctx.fill();
 
-          // Glossy meniscus highlight on topmost liquid surface
+          // Glossy layered meniscus highlight on topmost liquid surface
           if (isTopLayer) {
-            ctx.fillStyle = 'rgba(255,255,255,0.38)';
+            ctx.fillStyle = 'rgba(255,255,255,0.26)';
             ctx.beginPath();
-            ctx.ellipse(0, segTop + 1.5, innerW * 0.44, 3.2, 0, 0, Math.PI * 2);
+            ctx.ellipse(0, segTop + 1.5, innerW * 0.46, 3.8, 0, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.58)';
+            ctx.beginPath();
+            ctx.ellipse(-innerW * 0.1, segTop + 1.1, innerW * 0.24, 1.5, 0, 0, Math.PI * 2);
             ctx.fill();
           }
 
@@ -5047,19 +5088,29 @@
         ctx.roundRect(-half + 6.5, -h * 0.42, 4.5, h * 0.62, 3);
         ctx.fill();
 
-        // Right thin specular
-        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.12)';
+        // Right thin crystal specular + tiny top sparkle
+        ctx.fillStyle = isLight ? 'rgba(255,255,255,0.55)' : 'rgba(255,255,255,0.18)';
         ctx.beginPath();
-        ctx.roundRect(half - 8.5, -h * 0.38, 2.2, h * 0.52, 2);
+        ctx.roundRect(half - 8.5, -h * 0.38, 2.4, h * 0.54, 2);
         ctx.fill();
 
-        // Lip rim at top of glass tube
-        ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.78)' : 'rgba(255, 255, 255, 0.18)';
-        ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.25)' : 'rgba(255, 255, 255, 0.45)';
+        // Polished double-highlight crystal lip rim at top of glass tube
+        const rimGrad = ctx.createLinearGradient(-half - 4, -h * 0.5 - 5, half + 4, -h * 0.5 + 5);
+        rimGrad.addColorStop(0, isLight ? 'rgba(255,255,255,0.92)' : 'rgba(255,255,255,0.34)');
+        rimGrad.addColorStop(0.5, isLight ? 'rgba(226,232,240,0.72)' : 'rgba(255,255,255,0.14)');
+        rimGrad.addColorStop(1, isLight ? 'rgba(255,255,255,0.90)' : 'rgba(255,255,255,0.30)');
+        ctx.fillStyle = rimGrad;
+        ctx.strokeStyle = isLight ? 'rgba(15, 23, 42, 0.26)' : 'rgba(255, 255, 255, 0.55)';
         ctx.lineWidth = 1.6;
         ctx.beginPath();
-        ctx.roundRect(-half - 3.5, -h * 0.5 - 5, w + 7, 10, 5);
+        ctx.roundRect(-half - 4, -h * 0.5 - 5.5, w + 8, 10.5, 5.2);
         ctx.fill();
+        ctx.stroke();
+        ctx.strokeStyle = isLight ? 'rgba(255,255,255,0.85)' : 'rgba(255,255,255,0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(-half + 2, -h * 0.5 - 3.6);
+        ctx.lineTo(half - 2, -h * 0.5 - 3.6);
         ctx.stroke();
         ctx.restore();
 
@@ -5279,19 +5330,22 @@
           ctx.fillStyle = 'rgba(225, 29, 72, 0.85)';
           ctx.fillRect(-half * 0.84, -h * 0.5 + 1, half * 1.68, 5);
 
-          // Cork count pill badge
-          ctx.fillStyle = 'rgba(69, 26, 3, 0.9)';
-          ctx.strokeStyle = 'rgba(251, 191, 36, 0.9)';
-          ctx.lineWidth = 1.5;
+          // Cork count pill badge (responsive width for narrow 14-tube rows)
+          const cbw = Math.min(44, Math.max(32, w * 0.9));
+          const cbh = Math.min(25, Math.max(20, cbw * 0.58));
+          const cfs = cbw < 38 ? 10 : 12;
+          ctx.fillStyle = 'rgba(69, 26, 3, 0.92)';
+          ctx.strokeStyle = 'rgba(251, 191, 36, 0.92)';
+          ctx.lineWidth = 1.4;
           ctx.beginPath();
-          ctx.roundRect(-22, -13, 44, 26, 10);
+          ctx.roundRect(-cbw * 0.5, -cbh * 0.5, cbw, cbh, cbh * 0.42);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#fef3c7';
-          ctx.font = '800 12px Inter, sans-serif';
+          ctx.font = `800 ${cfs}px Inter, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`🍾 ${lockReq}`, 0, 1);
+          ctx.fillText(`🍾${lockReq}`, 0, 1);
           ctx.restore();
         } else if (lockReq > 0) {
           // Thin (req=1) vs Thick (req>=2) ice visual
@@ -5322,20 +5376,23 @@
           ctx.stroke();
           ctx.restore();
 
-          // Lock count pill badge
+          // Lock count pill badge (responsive width for narrow 14-tube rows)
           ctx.save();
+          const ibw = Math.min(46, Math.max(32, w * 0.9));
+          const ibh = Math.min(26, Math.max(20, ibw * 0.58));
+          const ifs = ibw < 38 ? 10 : 12;
           ctx.fillStyle = isThick ? 'rgba(12, 74, 110, 0.92)' : 'rgba(15, 23, 42, 0.88)';
           ctx.strokeStyle = isThick ? 'rgba(186, 230, 253, 0.95)' : 'rgba(125, 211, 252, 0.85)';
-          ctx.lineWidth = 1.6;
+          ctx.lineWidth = 1.5;
           ctx.beginPath();
-          ctx.roundRect(-24, -14, 48, 28, 10);
+          ctx.roundRect(-ibw * 0.5, -ibh * 0.5, ibw, ibh, ibh * 0.42);
           ctx.fill();
           ctx.stroke();
           ctx.fillStyle = '#e0f2fe';
-          ctx.font = '800 13px Inter, sans-serif';
+          ctx.font = `800 ${ifs}px Inter, sans-serif`;
           ctx.textAlign = 'center';
           ctx.textBaseline = 'middle';
-          ctx.fillText(`❄ ${lockReq}`, 0, 1);
+          ctx.fillText(`❄${lockReq}`, 0, 1);
           ctx.restore();
         }
 
@@ -5653,20 +5710,51 @@
           ctx.translate((Math.random() - 0.5) * screenShake, (Math.random() - 0.5) * screenShake);
         }
 
-        // Soft glass shelf / contact shadow beneath each unique row of tubes
+        // Illuminated glass shelf + subtle colored caustic light beneath each row
         const rowYs = [];
         for (const tv of tubeVis) {
           const bot = Math.round(tv.targetY + tv.h * 0.5 + 8);
           if (!rowYs.some(y => Math.abs(y - bot) < 16)) rowYs.push(bot);
         }
+        const shelfHalfW = Math.min(viewW * 0.46, 360);
         for (const ry of rowYs) {
-          const sg = ctx.createRadialGradient(viewW * 0.5, ry, 20, viewW * 0.5, ry, Math.min(viewW * 0.44, 340));
-          sg.addColorStop(0, isLightTheme ? 'rgba(15, 23, 42, 0.12)' : 'rgba(255, 255, 255, 0.11)');
-          sg.addColorStop(1, 'rgba(0,0,0,0)');
-          ctx.fillStyle = sg;
+          const lg = ctx.createLinearGradient(viewW * 0.5 - shelfHalfW, ry, viewW * 0.5 + shelfHalfW, ry);
+          lg.addColorStop(0, 'rgba(255,255,255,0)');
+          lg.addColorStop(0.2, isLightTheme ? 'rgba(15,23,42,0.08)' : 'rgba(224,242,254,0.14)');
+          lg.addColorStop(0.5, isLightTheme ? 'rgba(15,23,42,0.13)' : 'rgba(255,255,255,0.22)');
+          lg.addColorStop(0.8, isLightTheme ? 'rgba(15,23,42,0.08)' : 'rgba(224,242,254,0.14)');
+          lg.addColorStop(1, 'rgba(255,255,255,0)');
+          ctx.fillStyle = lg;
           ctx.beginPath();
-          ctx.ellipse(viewW * 0.5, ry, Math.min(viewW * 0.44, 340), 10, 0, 0, Math.PI * 2);
+          ctx.ellipse(viewW * 0.5, ry + 1, shelfHalfW, 8.5, 0, 0, Math.PI * 2);
           ctx.fill();
+
+          ctx.strokeStyle = isLightTheme ? 'rgba(255,255,255,0.6)' : 'rgba(224,242,254,0.28)';
+          ctx.lineWidth = 1.2;
+          ctx.beginPath();
+          ctx.moveTo(viewW * 0.5 - shelfHalfW * 0.92, ry - 1.5);
+          ctx.lineTo(viewW * 0.5 + shelfHalfW * 0.92, ry - 1.5);
+          ctx.stroke();
+        }
+        // Per-tube colored caustic reflection matching bottom liquid color
+        for (let ci = 0; ci < state.tubes.length; ci++) {
+          const tArr = state.tubes[ci];
+          const tv = tubeVis[ci];
+          if (!tv || !tArr || !tArr.length) continue;
+          const isHiddenBot = (state.hiddenCounts[ci] || 0) >= tArr.length;
+          if (isHiddenBot) continue;
+          const cPal = PALETTE[tArr[0] % PALETTE.length];
+          const cy = tv.targetY + tv.h * 0.5 + 8;
+          ctx.save();
+          ctx.globalAlpha = isLightTheme ? 0.24 : 0.34;
+          const cg = ctx.createRadialGradient(tv.x, cy, 2, tv.x, cy, tv.w * 0.72);
+          cg.addColorStop(0, cPal.top);
+          cg.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = cg;
+          ctx.beginPath();
+          ctx.ellipse(tv.x, cy, tv.w * 0.72, 7.5, 0, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
         }
 
         // Draw non-pouring tubes first
@@ -5697,9 +5785,16 @@
           ctx.quadraticCurveTo(ctrlX, ctrlY, streamInfo.x2, streamInfo.y2);
           ctx.stroke();
 
-          // Stream inner highlight
-          ctx.strokeStyle = 'rgba(255,255,255,0.45)';
-          ctx.lineWidth = 2.2;
+          // Stream soft outer glow
+          ctx.save();
+          ctx.globalAlpha = streamInfo.alpha * 0.28;
+          ctx.strokeStyle = pal.top;
+          ctx.lineWidth = Math.max(11, (tubeVis[activePour.from]?.w || 54) * 0.24);
+          ctx.stroke();
+          ctx.restore();
+          // Stream silky inner highlight core
+          ctx.strokeStyle = 'rgba(255,255,255,0.58)';
+          ctx.lineWidth = 2.4;
           ctx.stroke();
           ctx.restore();
         }
@@ -6175,9 +6270,6 @@
         sound.playDeselect();
         stopSpeedTimer();
         showHomeScreen();
-      });
-      document.getElementById('homeLangBtn').addEventListener('click', () => {
-        openLangPicker();
       });
       document.getElementById('homeDailyBtn').addEventListener('click', () => {
         sound.unlock();
