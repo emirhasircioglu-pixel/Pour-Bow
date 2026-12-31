@@ -2001,7 +2001,7 @@
         </div>
         <div class="setting-row">
           <div class="setting-row-left"><span>🛡️</span><span id="setLblPrivacy">Gizlilik Politikası</span></div>
-          <a id="setPrivacyLink" class="setting-link-btn" href="https://emirhasircioglu-pixel.github.io/Pour-Bow/privacy_policy.html" target="_blank" rel="noopener noreferrer">Aç</a>
+          <button id="setPrivacyLink" class="setting-link-btn" type="button">Open</button>
         </div>
         <div class="setting-row">
           <div class="setting-row-left"><span>♻️</span><span id="setLblRestore">Satın Alımlar</span></div>
@@ -6730,6 +6730,83 @@
         animId = requestAnimationFrame(loop);
       });
     })();
-  </script>
+  
+      // In-app Privacy Policy modal (reliable offline, in WebView & Canvas)
+      (function wirePrivacyModal() {
+        function initPrivacyModal() {
+        const openBtn = document.getElementById('setPrivacyLink');
+        const modal = document.getElementById('privacyModal');
+        const titleEl = document.getElementById('privacyModalTitle');
+        const bodyEl = document.getElementById('privacyModalBody');
+        const closeBtn = document.getElementById('privacyCloseBtn');
+        const doneBtn = document.getElementById('privacyDoneBtn');
+        if (!openBtn || !modal || !titleEl || !bodyEl) return;
+
+        function fillPrivacyText() {
+          const isTR = (() => {
+            try {
+              const s = JSON.parse(localStorage.getItem('aura_sort_save_v1') || '{}');
+              return (s.lang || document.documentElement.lang) === 'tr';
+            } catch (e) {
+              return document.documentElement.lang === 'tr';
+            }
+          })();
+          if (isTR) {
+            titleEl.textContent = 'Gizlilik Politikası';
+            if (doneBtn) doneBtn.textContent = 'Tamam';
+            bodyEl.innerHTML =
+              '<p style="opacity:.7;font-size:12px;margin:0 0 10px;">Son güncelleme: Aralık 2026 • İletişim: emirhasircioglu@gmail.com</p>' +
+              '<p style="margin:0 0 10px;"><strong>Pour &amp; Bow</strong>, oyun ilerlemenizi (bölüm, yıldız, koleksiyon ve isteğe bağlı rumuz) yalnızca cihazınızın yerel depolama alanında saklar. Kişisel ad, telefon numarası veya e-posta talep etmez.</p>' +
+              '<p style="margin:0 0 6px;font-weight:700;">Reklamlar (Google AdMob)</p>' +
+              '<p style="margin:0 0 10px;">Uygulama, isteğe bağlı ödüllü reklamlar sunmak için üçüncü taraf reklam hizmeti olan Google AdMob’u kullanabilir. AdMob, reklam sunumu ve performans ölçümü için cihaz tanımlayıcılarını kendi gizlilik politikasına göre işleyebilir.</p>' +
+              '<p style="margin:0 0 6px;font-weight:700;">Çocukların Gizliliği</p>' +
+              '<p style="margin:0;">Oyun bilinçli olarak 13 yaş altındaki çocuklardan kişisel bilgi toplamaz.</p>';
+          } else {
+            titleEl.textContent = 'Privacy Policy';
+            if (doneBtn) doneBtn.textContent = 'OK';
+            bodyEl.innerHTML =
+              '<p style="opacity:.7;font-size:12px;margin:0 0 10px;">Last updated: December 2026 • Contact: emirhasircioglu@gmail.com</p>' +
+              '<p style="margin:0 0 10px;"><strong>Pour &amp; Bow</strong> stores your game progress (levels, stars, unlocked cosmetics, and optional nickname) locally on your device. It does not require your real name, phone number, or email address.</p>' +
+              '<p style="margin:0 0 6px;font-weight:700;">Advertising (Google AdMob)</p>' +
+              '<p style="margin:0 0 10px;">The app may use Google AdMob to serve optional rewarded ads. AdMob may process device identifiers in accordance with Google’s Privacy Policy.</p>' +
+              '<p style="margin:0 0 6px;font-weight:700;">Children’s Privacy</p>' +
+              '<p style="margin:0;">Pour &amp; Bow does not knowingly collect personal information from children under 13.</p>';
+          }
+        }
+
+        function openPrivacy(e) {
+          if (e) e.preventDefault();
+          fillPrivacyText();
+          modal.classList.add('open');
+        }
+        function closePrivacy() {
+          modal.classList.remove('open');
+        }
+
+        openBtn.addEventListener('click', openPrivacy);
+        if (closeBtn) closeBtn.addEventListener('click', closePrivacy);
+        if (doneBtn) doneBtn.addEventListener('click', closePrivacy);
+        modal.addEventListener('click', (e) => {
+          if (e.target === modal) closePrivacy();
+        });
+        }
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', initPrivacyModal);
+        } else {
+          initPrivacyModal();
+        }
+      })();
+    </script>
+  <!-- In-App Privacy Policy Modal (works offline & inside iOS/Android WebView) -->
+  <div class="modal-backdrop" id="privacyModal" role="dialog" aria-modal="true" aria-labelledby="privacyModalTitle" style="z-index:1200;">
+    <div class="modal" style="max-width:420px;max-height:82vh;display:flex;flex-direction:column;">
+      <div class="modal-head">
+        <h2 id="privacyModalTitle">Privacy Policy</h2>
+        <button id="privacyCloseBtn" class="pill-btn icon-btn" type="button" aria-label="Close" style="height:34px;width:34px;font-size:15px;">✕</button>
+      </div>
+      <div id="privacyModalBody" style="overflow-y:auto;font-size:13.5px;line-height:1.6;opacity:.92;padding-right:4px;margin:6px 0 14px;text-align:left;"></div>
+      <button id="privacyDoneBtn" class="btn-primary" type="button" style="width:100%;">OK</button>
+    </div>
+  </div>
 </body>
 </html>
